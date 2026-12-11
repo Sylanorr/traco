@@ -609,3 +609,17 @@ function pathClick(p,target=null){if(pendingSegment)return;if(!draft&&target?.da
 
 } catch(error){console.error('BACK Atelier startup',error);const banner=document.getElementById('startupError');if(banner){banner.hidden=false;banner.textContent='Traço!: '+error.message;}}
 })();
+
+/* Tablette : bouton pour afficher / masquer le panneau de droite */
+(function(){
+ const labels={fr:'Panneau',en:'Panel',pt:'Painel'};
+ const btn=document.createElement('button');btn.id='inspectorToggle';btn.type='button';
+ const narrow=()=>matchMedia('(max-width:900px)').matches;
+ function labelText(){const lang=document.getElementById('language')?.value||'fr';return '☰ '+(labels[lang]||labels.fr);}
+ function apply(open){document.body.classList.toggle('inspector-open',open&&narrow());document.body.classList.toggle('inspector-closed',!open&&!narrow());btn.setAttribute('aria-expanded',String(open));btn.textContent=labelText();}
+ let open=!narrow();
+ btn.onclick=()=>{open=!open;apply(open);};
+ matchMedia('(max-width:900px)').addEventListener('change',()=>{open=!narrow();apply(open);});
+ document.getElementById('language')?.addEventListener('change',()=>apply(open));
+ document.body.appendChild(btn);apply(open);
+})();
