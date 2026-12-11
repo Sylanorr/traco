@@ -610,16 +610,25 @@ function pathClick(p,target=null){if(pendingSegment)return;if(!draft&&target?.da
 } catch(error){console.error('BACK Atelier startup',error);const banner=document.getElementById('startupError');if(banner){banner.hidden=false;banner.textContent='Traço!: '+error.message;}}
 })();
 
-/* Tablette : bouton pour afficher / masquer le panneau de droite */
+/* Tablette : bouton pour afficher / masquer le panneau de droite + plein écran */
 (function(){
  const labels={fr:'Panneau',en:'Panel',pt:'Painel'};
  const btn=document.createElement('button');btn.id='inspectorToggle';btn.type='button';
  const narrow=()=>matchMedia('(max-width:900px)').matches;
+ const touch=()=>matchMedia('(pointer:coarse),(hover:none)').matches;
  function labelText(){const lang=document.getElementById('language')?.value||'fr';return '☰ '+(labels[lang]||labels.fr);}
  function apply(open){document.body.classList.toggle('inspector-open',open&&narrow());document.body.classList.toggle('inspector-closed',!open&&!narrow());btn.setAttribute('aria-expanded',String(open));btn.textContent=labelText();}
- let open=!narrow();
+ let open=!narrow()&&!touch();
  btn.onclick=()=>{open=!open;apply(open);};
- matchMedia('(max-width:900px)').addEventListener('change',()=>{open=!narrow();apply(open);});
+ matchMedia('(max-width:900px)').addEventListener('change',()=>{open=!narrow()&&!touch();apply(open);});
  document.getElementById('language')?.addEventListener('change',()=>apply(open));
  document.body.appendChild(btn);apply(open);
+ const viewTools=document.querySelector('.view-tools'),foot=document.querySelector('.work > footer, footer'),slot=document.createComment('view-tools');
+ if(viewTools&&foot){viewTools.before(slot);const mq=matchMedia('(max-width:1100px),(pointer:coarse),(hover:none)');const place=()=>{if(mq.matches){foot.insertBefore(viewTools,foot.firstChild);}else{slot.after(viewTools);}};mq.addEventListener('change',place);place();}
+ if(document.fullscreenEnabled){
+  const fs=document.createElement('button');fs.id='fsToggle';fs.type='button';fs.textContent='⛶';fs.setAttribute('aria-label','Plein écran');fs.title='Plein écran';fs.setAttribute('aria-pressed','false');
+  fs.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch{}};
+  document.addEventListener('fullscreenchange',()=>fs.setAttribute('aria-pressed',String(!!document.fullscreenElement)));
+  document.body.appendChild(fs);
+ }
 })();
